@@ -1,0 +1,5 @@
+{
+  "name": "MathPatterns ITS",
+  "description": "An Intelligent Tutoring System for Grade 6 Mathematics focusing on Patterns (Odd, Triangular, and Square numbers) with adaptive learning paths.",
+  "requestFramePermissions": []
+}

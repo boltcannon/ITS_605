@@ -1,0 +1,33 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Stores user progress and mastery data.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Unique user ID from Firebase Auth." },
+        "student_id": { "type": "string", "description": "Display ID for the student." },
+        "timestamp": { "type": "string", "format": "date-time", "description": "When the session started." },
+        "diagnostic_score": { "type": "number", "description": "Score from the pre-test." },
+        "level": { "type": "string", "enum": ["Foundational", "Intermediate", "Advanced"], "description": "Assigned learner level." },
+        "hints_used": { "type": "integer", "description": "Total hints used." },
+        "total_questions_attempted": { "type": "integer", "description": "Total questions answered." },
+        "mastery": {
+          "type": "object",
+          "properties": {
+            "odd": { "type": "number" },
+            "triangular": { "type": "number" },
+            "square": { "type": "number" }
+          }
+        }
+      },
+      "required": ["uid", "student_id", "timestamp", "mastery"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "Collection of user progress documents."
+    }
+  }
+}

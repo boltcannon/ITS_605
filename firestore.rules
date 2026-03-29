@@ -1,0 +1,46 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: users
+    // Document ID: {userId}
+    // Fields:
+    //   - uid: string (required) - Firebase Auth UID
+    //   - student_id: string (required) - Display ID
+    //   - timestamp: string (required) - Session start time
+    //   - diagnostic_score: number (optional) - Pre-test score
+    //   - level: string (optional) - Learner level
+    //   - hints_used: number (optional) - Total hints used
+    //   - total_questions_attempted: number (optional) - Total questions answered
+    //   - mastery: map (required) - Mastery scores for each concept
+    //
+    // ===============================================================
+
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'student_id', 'timestamp', 'mastery']) &&
+             data.uid is string &&
+             data.student_id is string &&
+             data.timestamp is string &&
+             data.mastery is map &&
+             data.mastery.keys().hasAll(['odd', 'triangular', 'square']);
+    }
+
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUser(request.resource.data);
+      allow update: if isOwner(userId) && isValidUser(request.resource.data);
+    }
+  }
+}
